@@ -16,6 +16,8 @@ from typing import Tuple, Dict, List
 
 import plotly.graph_objects as go
 
+COMPANY_TICKER_CSV = "./data/company_ticker.csv"
+
 
 def load_ticker_data() -> Tuple[pd.DataFrame, Dict[str, str], List[str], List[str]]:
     """
@@ -26,10 +28,9 @@ def load_ticker_data() -> Tuple[pd.DataFrame, Dict[str, str], List[str], List[st
             - DataFrame: the full ticker table
             - Dict[str, str]: mapping from company names to tickers
             - List[str]: list of company names
-            - Dict[str, str]: mapping from company names to purchase dates
+            - List[str]: list of tickers
     """
-    csv_file = "./data/company_ticker.csv"
-    company_ticker = pd.read_csv(csv_file)
+    company_ticker = pd.read_csv(COMPANY_TICKER_CSV)
 
     if "purchase_date" not in company_ticker.columns:
         company_ticker["purchase_date"] = ""
@@ -50,33 +51,33 @@ def modify_company_list_ui(company_ticker: pd.DataFrame) -> None:
     Args:
         company_ticker (pd.DataFrame): DataFrame containing company/ticker data
     """
-    st.sidebar.subheader("Manage Company List")
-    csv_file = "../data/company_ticker.csv"
-
+    st.sidebar.subheader("Modify Portfolio List")
     new_company: str = st.sidebar.text_input("Company")
     new_ticker: str = st.sidebar.text_input("Ticker")
 
     col1, col2 = st.sidebar.columns(2)
 
-    if col1.button("Add"):
-        if new_company and new_ticker and new_company not in company_ticker["company"].values:
+    if col1.button("➕ Add") and new_company and new_ticker:
+        if new_company in company_ticker["company"].values or new_ticker in company_ticker["ticker"].values:
+            st.sidebar.warning("⚠️ Company or Ticker already exists!")
+        else:
             new_entry = pd.DataFrame({
                 "company": [new_company],
                 "ticker": [new_ticker],
                 "purchase_date": [""]
             })
-            company_ticker = pd.concat([new_entry, company_ticker], ignore_index=True)
-            company_ticker.to_csv(csv_file, index=False)
-            st.sidebar.success(f"✅ Added {new_company}!")
+            pd.concat([new_entry, company_ticker], ignore_index=True).to_csv(COMPANY_TICKER_CSV, index=False)
             st.rerun()
 
-    if col2.button("Delete"):
-        idx = company_ticker["company"] == new_company
-        if idx.any():
-            company_ticker = company_ticker[~idx]
-            company_ticker.to_csv(csv_file, index=False)
-            st.sidebar.success(f"🗑️ Deleted {new_company}!")
+    if col2.button("🗑️ Del"):
+        match = company_ticker["company"] == new_company
+        if not match.any():
+            match = company_ticker["ticker"] == new_ticker
+        if match.any():
+            company_ticker[~match].to_csv(COMPANY_TICKER_CSV, index=False)
             st.rerun()
+        else:
+            st.sidebar.warning("⚠️ Company not found!")
 
 
 def get_date_range(unit: str) -> int:

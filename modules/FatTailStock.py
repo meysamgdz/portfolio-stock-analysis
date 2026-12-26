@@ -233,7 +233,7 @@ class FatTailStock():
         Estimates the power-law exponent (alpha) for positive and negative stock returns.
 
         Returns:
-            pd.DataFrame: Alpha values for right-tail (gains) and left-tail (losses).
+            pd.DataFrame: Unrounded (alpha, x_min) tuples for right-tail (gains) and left-tail (losses).
         """
         fitted_powerlaw = self.fit_powerlaw()
         alpha = pd.DataFrame([], index=["left", "right"], columns=self.tickers)
@@ -242,8 +242,9 @@ class FatTailStock():
             xmin_left = fitted_powerlaw.loc["left", ticker].power_law.xmin
             alpha_right = fitted_powerlaw.loc["right", ticker].power_law.alpha
             xmin_right = fitted_powerlaw.loc["right", ticker].power_law.xmin
-            alpha[ticker] = [(alpha_left.round(2), np.round(xmin_left, 2)),
-                             (alpha_right.round(2), np.round(xmin_right, 2))]
+            # Keep full precision: these values feed the portfolio simulation.
+            alpha[ticker] = [(float(alpha_left), float(xmin_left)),
+                             (float(alpha_right), float(xmin_right))]
         return alpha
 
     def taleb_kappa(self, n0: int = 10, n: int = 100, num_iterations: int = 1000):

@@ -33,30 +33,32 @@ It supports backtesting, risk modeling, simulation-based optimization, and empir
 
 ## 📁 Project Structure
 ```
-├── modules/
-│ ├── FatTailStock.py
-│ ├── ModernPortfolioTheory.py 
-│ └── utils.py
-│
-├── tests/
-│ ├── unit/
-│    ├── test_fattailstock.py 
-│    └── test_modernportforliotheory.py
-│ └── integration/
-│    └── test_workflows.py
-│
-├── data/
-│ ├── nasdaq.csv # List of NASDAQ tickers
-│ ├── sp500.csv # S&P 500 tickers
-│ ├── dow.csv # Dow Jones tickers
-│ ├── russell.csv # Russell 3000 tickers
-│ └── tickers.csv # FSE tickers (scraped)
-│
+├── app.py                    # Entry point (page navigation)
 ├── pages/
-│ ├── 01_Individual_Stock_Analysis.py
-│ └── 02_Portfolio_Analysis.py
-│
-├── Home.py
+│   ├── Home.py
+│   ├── Individual_Stock_Analysis.py
+│   ├── Portfolio_Analysis.py
+│   └── utils.py              # Shared UI helpers
+├── modules/
+│   ├── FatTailStock.py
+│   ├── ModernPortfolioTheory.py
+│   └── utils.py
+├── data/
+│   ├── company_ticker.csv    # Companies shown in the app
+│   ├── my_portfolio.csv      # Option positions (not used by the app)
+│   ├── nasdaq.csv            # List of NASDAQ tickers
+│   ├── sp500.csv             # S&P 500 tickers
+│   ├── dow.csv               # Dow Jones tickers
+│   ├── russell.csv           # Russell 3000 tickers
+│   └── tickers.csv           # FSE tickers (scraped)
+├── tests/
+│   ├── unit/
+│   │   ├── test_fattailstock.py
+│   │   ├── test_model_fixes.py
+│   │   └── test_modernportfoliotheory.py
+│   └── integration/
+│       ├── test_pages.py
+│       └── test_workflows.py
 ├── requirements.txt
 └── README.md
 ```
@@ -73,8 +75,13 @@ git clone [repo-link]
 ## How to run the app?
 
 1. Navigate to the project folder in the terminal.
-2. Run the folloing command:
-Run he command:
+2. Run the following command:
 ```bash
 streamlit run app.py
+```
+
+## How to run the tests?
+
+```bash
+python -m pytest
 ```
